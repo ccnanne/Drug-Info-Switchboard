@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ระบบข้อมูลยา โรงพยาบาลพังงา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ─── RESET & BASE ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f1923;--ink2:#2a3545;--muted:#6b7888;--line:#e4e8ee;--surface:#f7f8fa;
+  --white:#ffffff;
+  --teal:#0b7c6a;--teal2:#0fa38a;--teal3:#d0f0eb;
+  --amber:#c25a00;--amber2:#e56e00;--amber3:#ffeedd;
+  --red:#b52a2a;--red2:#d63535;--red3:#feeaea;
+  --blue:#1a57a8;--blue2:#2368cc;--blue3:#e5edfb;
+  --gold:#a07600;--gold2:#c49200;--gold3:#fff8e0;
+  --r:16px;--r2:12px;--r3:22px;
+}
+html{background:var(--surface)}
+body{
+  font-family:'Noto Sans Thai',system-ui,sans-serif;
+  color:var(--ink);min-height:100vh;
+  background:var(--surface);
+  font-size:14px;line-height:1.65;
+}
+
+/* ─── LAYOUT ─────────────────────────────────────── */
+.page{max-width:520px;margin:0 auto;padding:0 16px 80px}
+
+/* ─── HERO HEADER ────────────────────────────────── */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(155deg, #0b2540 0%, #0c3d32 55%, #072d26 100%);
+  border-radius:0 0 var(--r3) var(--r3);
+  padding:28px 22px 32px;
+  margin:0 -16px 24px;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% 20%, rgba(11,124,106,.45) 0%, transparent 60%),
+             radial-gradient(ellipse at 10% 90%, rgba(30,100,200,.2) 0%, transparent 50%);
+}
+.hero-badge{
+  position:relative;z-index:1;
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:4px 12px;
+  font-size:11px;font-weight:500;color:rgba(255,255,255,.8);
+  letter-spacing:.04em;margin-bottom:14px;
+}
+.hero-badge::before{content:'●';color:#4dffc3;font-size:8px;margin-right:2px}
+.hero-title{
+  position:relative;z-index:1;
+  font-size:24px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:6px;
+}
+.hero-sub{
+  position:relative;z-index:1;
+  font-size:13px;color:rgba(255,255,255,.6);
+}
+.hero-orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(40px)}
+.orb1{width:180px;height:180px;background:rgba(11,163,138,.25);top:-40px;right:-30px}
+.orb2{width:120px;height:120px;background:rgba(26,87,168,.2);bottom:-20px;left:20px}
+.hero-shield{
+  position:absolute;z-index:1;right:22px;bottom:-10px;opacity:.12;
+}
+
+/* ─── SECTION LABEL ──────────────────────────────── */
+.sec-label{
+  font-size:10.5px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:12px;padding-left:2px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ─── APP GRID ───────────────────────────────────── */
+.app-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:10px;margin-bottom:28px;
+}
+.tile-icon{width:68px!important;height:68px!important}
+
+/* ─── APP TILE ───────────────────────────────────── */
+.tile{
+  display:flex;flex-direction:column;align-items:center;
+  gap:10px;background:none;border:none;cursor:pointer;
+  padding:4px 2px;font-family:inherit;
+  transition:transform .15s ease;
+}
+.tile:hover{transform:translateY(-3px)}
+.tile:active{transform:scale(.93)}
+
+.tile-icon{
+  width:76px;height:76px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  box-shadow:0 6px 20px rgba(0,0,0,.15);
+  transition:box-shadow .2s;
+}
+.tile:hover .tile-icon{box-shadow:0 10px 30px rgba(0,0,0,.22)}
+
+.tile-icon::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.18) 0%,transparent 60%);
+  border-radius:inherit;
+}
+
+.tile-badge{
+  position:absolute;top:6px;right:6px;
+  background:rgba(255,255,255,.92);
+  border-radius:6px;padding:2px 5px;
+  font-size:8px;font-weight:700;letter-spacing:.03em;
+  font-family:'IBM Plex Mono',monospace;z-index:1;
+}
+
+.tile-label{
+  text-align:center;font-size:12px;font-weight:600;
+  color:var(--ink);line-height:1.35;white-space:pre-line;
+}
+
+/* ─── APP CARDS (list below grid) ───────────────── */
+.app-cards{display:flex;flex-direction:column;gap:9px;margin-bottom:32px}
+.app-card{
+  display:flex;align-items:center;gap:13px;
+  background:var(--white);border-radius:var(--r2);
+  border:1px solid var(--line);
+  padding:13px 16px;
+  cursor:pointer;text-align:left;width:100%;
+  transition:all .15s;font-family:inherit;
+  border-left:4px solid transparent;
+  text-decoration:none;color:inherit;
+}
+.app-card:hover{border-color:var(--c,var(--line));transform:translateX(3px);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.app-card-icon{
+  width:40px;height:40px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.app-card-info{flex:1;min-width:0}
+.app-card-name{font-weight:600;font-size:13.5px;color:var(--ink)}
+.app-card-desc{font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-card-arrow{font-size:16px;color:var(--muted);flex-shrink:0;margin-left:4px}
+
+/* ─── OVERLAY (iframe modal) ─────────────────────── */
+.overlay{
+  position:fixed;inset:0;z-index:999;
+  display:none;flex-direction:column;
+  background:#0b1e2e;
+}
+.overlay.open{display:flex}
+.overlay-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:#0b2540;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  flex-shrink:0;
+}
+.overlay-back{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.1);border:none;border-radius:8px;
+  padding:6px 12px;font-size:13px;font-weight:500;
+  color:#fff;cursor:pointer;font-family:inherit;
+  flex-shrink:0;
+}
+.overlay-back:hover{background:rgba(255,255,255,.18)}
+.overlay-title{font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.overlay-frame{flex:1;width:100%;border:none}
+.overlay-loader{
+  position:absolute;inset:0;top:52px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;background:#0b1e2e;pointer-events:none;
+  transition:opacity .3s;
+}
+.overlay-loader.hidden{opacity:0}
+.loader-ring{
+  width:40px;height:40px;border:3px solid rgba(255,255,255,.1);
+  border-top-color:var(--teal2);border-radius:50%;
+  animation:rot .8s linear infinite;
+}
+.loader-text{font-size:13px;color:rgba(255,255,255,.5)}
+
+/* ─── STAGGER ANIMATIONS ─────────────────────────── */
+.tile{animation:tileIn .4s ease both}
+.tile:nth-child(1){animation-delay:.05s}
+.tile:nth-child(2){animation-delay:.12s}
+.tile:nth-child(3){animation-delay:.19s}
+.tile:nth-child(4){animation-delay:.26s}
+@keyframes tileIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.app-card{animation:cardIn .4s ease both}
+.app-card:nth-child(1){animation-delay:.25s}
+.app-card:nth-child(2){animation-delay:.32s}
+.app-card:nth-child(3){animation-delay:.39s}
+.app-card:nth-child(4){animation-delay:.46s}
+@keyframes cardIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ── OVERLAY ─────────────────────────────────────── -->
+<div class="overlay" id="overlay">
+  <div class="overlay-bar">
+    <button class="overlay-back" onclick="closeOverlay()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2L4 7l5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      กลับ
+    </button>
+    <span class="overlay-title" id="overlay-title">กำลังโหลด…</span>
+  </div>
+  <div style="position:relative;flex:1;display:flex;flex-direction:column">
+    <div class="overlay-loader" id="overlay-loader">
+      <div class="loader-ring"></div>
+      <div class="loader-text">กำลังโหลดแอป…</div>
+    </div>
+    <iframe class="overlay-frame" id="overlay-frame" src=""></iframe>
+  </div>
+</div>
+
+<!-- ── MAIN PAGE ───────────────────────────────────── -->
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-orbs"><div class="orb orb1"></div><div class="orb orb2"></div></div>
+    <svg class="hero-shield" width="90" height="110" viewBox="0 0 90 110" fill="none">
+      <path d="M45 4L8 20v30c0 28 15 50 37 58 22-8 37-30 37-58V20L45 4z" stroke="white" stroke-width="3" fill="none"/>
+      <path d="M30 55l10 10 22-22" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="hero-badge">โรงพยาบาลพังงา · Pharmacy Department</div>
+    <div class="hero-title">ระบบข้อมูลยา</div>
+    <div class="hero-sub">Pharmacy Drug Information System · AI-Powered 2566</div>
+  </div>
+
+  <!-- APP ICONS -->
+  <div class="sec-label">เลือกแอป</div>
+  <div class="app-grid">
+
+    <button class="tile" onclick="openApp('https://ccnanne.github.io/DI-info/','Drug Interaction Checker')">
+      <div class="tile-icon" style="background:linear-gradient(145deg,#e56e00,#c25a00)">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="13" width="12" height="9" rx="4.5" stroke="#fff" stroke-width="2.2"/>
+          <rect x="22" y="13" width="12" height="9" rx="4.5" stroke="#fff" stroke-width="2.2"/>
+          <line x1="14" y1="17.5" x2="22" y2="17.5" stroke="#fff" stroke-width="1.8" stroke-dasharray="2.2 2"/>
+          <path d="M16 11.5L19 17.5L16 23.5" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <div class="tile-badge" style="color:#c25a00">DI</div>
+      </div>
+      <div class="tile-label">Drug&#10;Interaction</div>
+    </button>
+
+    <button class="tile" onclick="openApp('https://ccnanne.github.io/HAD-info/','High Alert Drug Info')">
+      <div class="tile-icon" style="background:linear-gradient(145deg,#d63535,#b52a2a)">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4L30 10v10c0 8-5 14-12 17C9 38 4 32 4 24V10L18 4z" stroke="#fff" stroke-width="2" fill="none"/>
+          <line x1="18" y1="13" x2="18" y2="22" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="18" cy="26" r="1.5" fill="#fff"/>
+        </svg>
+        <div class="tile-badge" style="color:#b52a2a">HAD</div>
+      </div>
+      <div class="tile-label">High Alert&#10;Drug</div>
+    </button>
+
+    <button class="tile" onclick="openApp('https://ccnanne.github.io/iv-drug-app/','IV Compatibility &amp; Stability')">
+      <div class="tile-icon" style="background:linear-gradient(145deg,#0fa38a,#0b7c6a)">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <path d="M11 5 L11 16 L5.5 26 Q4 28 6.5 29.5 L15.5 29.5 Q18 28 16.5 26 L11 16" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M25 5 L25 16 L30.5 26 Q32 28 29.5 29.5 L20.5 29.5 Q18 28 19.5 26 L25 16" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="8.5" y1="5" x2="13.5" y2="5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="22.5" y1="5" x2="27.5" y2="5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="9.5" cy="24" r="2" fill="#fff"/>
+          <circle cx="26.5" cy="24" r="2" fill="#fff"/>
+          <line x1="15" y1="24" x2="21" y2="24" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1.8 1.8"/>
+        </svg>
+        <div class="tile-badge" style="color:#0b7c6a">IV</div>
+      </div>
+      <div class="tile-label">IV Compat&#10;&amp; Stability</div>
+    </button>
+
+    <button class="tile" onclick="openApp('https://ccnanne.github.io/IV-complication-prevention/','IV Complication Prevention')">
+      <div class="tile-icon" style="background:linear-gradient(145deg,#2368cc,#1a57a8)">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <rect x="4" y="7" width="28" height="22" rx="3" stroke="#fff" stroke-width="2" fill="none"/>
+          <line x1="13" y1="7" x2="13" y2="29" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <line x1="23" y1="7" x2="23" y2="29" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <line x1="4" y1="18" x2="32" y2="18" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <circle cx="18" cy="13" r="2.8" stroke="#fff" stroke-width="1.8" fill="none"/>
+          <line x1="18" y1="11.5" x2="18" y2="14.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="18" cy="23" r="2" fill="#fff"/>
+        </svg>
+        <div class="tile-badge" style="color:#1a57a8">IVC</div>
+      </div>
+      <div class="tile-label">IV Complication&#10;Prevention</div>
+    </button>
+
+  </div>
+
+  <!-- APP LIST CARDS -->
+  <div class="sec-label">รายละเอียดแอป</div>
+  <div class="app-cards">
+
+    <a class="app-card" style="--c:var(--amber);border-left-color:var(--amber)"
+       href="javascript:void(0)" onclick="openApp('https://ccnanne.github.io/DI-info/','Drug Interaction Checker')">
+      <div class="app-card-icon" style="background:linear-gradient(135deg,#e56e00,#c25a00)">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <rect x="2" y="13" width="12" height="9" rx="4.5" stroke="#fff" stroke-width="2.2"/>
+          <rect x="22" y="13" width="12" height="9" rx="4.5" stroke="#fff" stroke-width="2.2"/>
+          <line x1="14" y1="17.5" x2="22" y2="17.5" stroke="#fff" stroke-width="1.8" stroke-dasharray="2.2 2"/>
+          <path d="M16 11.5L19 17.5L16 23.5" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="app-card-info">
+        <div class="app-card-name">Drug Interaction Checker</div>
+        <div class="app-card-desc">ตรวจสอบอันตรกิริยาระหว่างยา · Fatal &amp; Monitoring DI · รพ.พังงา</div>
+      </div>
+      <div class="app-card-arrow">›</div>
+    </a>
+
+    <a class="app-card" style="--c:var(--red);border-left-color:var(--red)"
+       href="javascript:void(0)" onclick="openApp('https://ccnanne.github.io/HAD-info/','High Alert Drug Info')">
+      <div class="app-card-icon" style="background:linear-gradient(135deg,#d63535,#b52a2a)">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <path d="M18 4L30 10v10c0 8-5 14-12 17C9 38 4 32 4 24V10L18 4z" stroke="#fff" stroke-width="2" fill="none"/>
+          <line x1="18" y1="13" x2="18" y2="22" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="18" cy="26" r="1.5" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="app-card-info">
+        <div class="app-card-name">High Alert Drug Information</div>
+        <div class="app-card-desc">ยาความเสี่ยงสูง 20 รายการ · ขนาดยา การติดตาม พิษ &amp; Antidote · รพ.พังงา</div>
+      </div>
+      <div class="app-card-arrow">›</div>
+    </a>
+
+    <a class="app-card" style="--c:var(--teal);border-left-color:var(--teal)"
+       href="javascript:void(0)" onclick="openApp('https://ccnanne.github.io/iv-drug-app/','IV Compatibility &amp; Stability')">
+      <div class="app-card-icon" style="background:linear-gradient(135deg,#0fa38a,#0b7c6a)">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <path d="M11 5 L11 16 L5.5 26 Q4 28 6.5 29.5 L15.5 29.5 Q18 28 16.5 26 L11 16" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M25 5 L25 16 L30.5 26 Q32 28 29.5 29.5 L20.5 29.5 Q18 28 19.5 26 L25 16" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="8.5" y1="5" x2="13.5" y2="5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="22.5" y1="5" x2="27.5" y2="5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="app-card-info">
+        <div class="app-card-name">IV Compatibility &amp; Stability</div>
+        <div class="app-card-desc">การเตรียม เจือจาง ความคงตัว · Y-site ยาฉีด 85+ รายการ · รพ.พังงา</div>
+      </div>
+      <div class="app-card-arrow">›</div>
+    </a>
+
+    <a class="app-card" style="--c:var(--blue);border-left-color:var(--blue)"
+       href="javascript:void(0)" onclick="openApp('https://ccnanne.github.io/IV-complication-prevention/','IV Complication Prevention')">
+      <div class="app-card-icon" style="background:linear-gradient(135deg,#2368cc,#1a57a8)">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <rect x="4" y="7" width="28" height="22" rx="3" stroke="#fff" stroke-width="2" fill="none"/>
+          <line x1="13" y1="7" x2="13" y2="29" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <line x1="23" y1="7" x2="23" y2="29" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <line x1="4" y1="18" x2="32" y2="18" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <circle cx="18" cy="13" r="2.8" stroke="#fff" stroke-width="1.8" fill="none"/>
+          <line x1="18" y1="11.5" x2="18" y2="14.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="18" cy="23" r="2" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="app-card-info">
+        <div class="app-card-name">IV Complication Prevention</div>
+        <div class="app-card-desc">แนวทางป้องกันภาวะแทรกซ้อนจากการให้ยา IV · รพ.พังงา</div>
+      </div>
+      <div class="app-card-arrow">›</div>
+    </a>
+
+  </div>
+
+
+<script>
+/* ─── OVERLAY ─────────────────────────────────────── */
+function openApp(url, title) {
+  var ov = document.getElementById('overlay');
+  var fr = document.getElementById('overlay-frame');
+  var ld = document.getElementById('overlay-loader');
+  var ti = document.getElementById('overlay-title');
+  ov.classList.add('open');
+  ti.textContent = title;
+  ld.classList.remove('hidden');
+  fr.onload = function() { ld.classList.add('hidden'); };
+  fr.src = url;
+  document.body.style.overflow = 'hidden';
+}
+function closeOverlay() {
+  var ov = document.getElementById('overlay');
+  var fr = document.getElementById('overlay-frame');
+  ov.classList.remove('open');
+  fr.onload = null;
+  fr.src = 'about:blank';
+  document.body.style.overflow = '';
+}
+
+</script>
+</body>
+</html>
